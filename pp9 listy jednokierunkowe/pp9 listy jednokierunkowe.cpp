@@ -12,33 +12,90 @@ struct Node { //kod 9_01
     int key = -1;
     string data = "";
     Node* next = nullptr;
+    Node* prev = nullptr;
 };
-
+Node* tail = nullptr;
 Node* head = nullptr; //globalny wskaznik zawsze pokazujacy pierszy wezel
 Node* lastAdded = nullptr;
 void insertNode(int key, string data) {
+    int numer;
     Node* newNode = new Node();
     newNode->key = key;
     newNode->data = data;
     newNode->next = nullptr;
-
+    newNode->prev = nullptr;
+    Node* tmp = head;
     if (head == nullptr) {
         head = newNode; //jak nic nie ma, stworzy pierszy wezel
-        lastAdded = head;
+        tail = head;
     }
     else {
-       
-        lastAdded->next = newNode; //w koncu jestesmy na koncu, wiec wstawiamy nowe element
-        lastAdded = newNode;
-    }
-}
+        cout << "po ktorym elemencie chcesz wstawic nowy? ", cin >> numer;
+        for (int i = 0; i < numer; i++) {
+            if (tmp->next == nullptr) {
+                cout << "Koniec listy dodam tu element" << endl;
+                tail = newNode;
+                break;
+            }
+            tmp = tmp->next;//na koniec petli otrzymamy element po ktorym wstawiamy nowy element
 
+        }
+        newNode->prev = tmp;
+        
+        if (newNode->next != nullptr) {
+           newNode->next = tmp->next;
+           tmp->next = newNode;
+            tmp = newNode->next;
+            tmp->prev = newNode;
+        }
+        else {
+            tmp->next = newNode;
+        }
+    }
+    displayList();
+}
+void insertBefore(Node* wskazany, int key) {
+    int klucz;
+    string data;
+    cout << "podaj klucz dla nowego elementu: ", cin >> klucz;
+    cout << "podaj nowe dane dla tego elementu: ", cin >> data;
+    Node* newNode = new Node();
+    newNode->key = klucz;
+    newNode->data = data;
+    newNode->next = nullptr;
+    newNode->prev = nullptr;
+    if (wskazany == nullptr) {
+        return;
+    }
+    else {
+        if (wskazany->prev = nullptr) {
+            wskazany->prev = newNode;
+            newNode->next = wskazany;
+        }
+        else {
+            newNode->prev = wskazany->prev;
+            wskazany->prev = newNode;
+            newNode->next = wskazany;
+        }
+    }
+    displayList();
+}
 void displayList() {
     Node* temp = head;
     int i = 1;
     while (temp != nullptr) {
         cout <<i<< ". Key: " << temp->key << ", Data: " << temp->data << endl;
         temp = temp->next;
+        i++;
+    }
+}
+void undisplayList() {
+    Node* tmp = tail;
+    cout << "Lista od konca: " << endl;
+    int i = 1;
+    while (tmp != nullptr) {
+        cout << i << ". Key: " << tmp->key << ", Data: " << tmp->data << endl;
+        tmp = tmp->prev;
         i++;
     }
 }
@@ -59,37 +116,9 @@ void usunelement() {
     else {
         int usun;
         displayList();
-        cout << "Ktory z powyzszych elementow chcesz usunac? ", cin >> usun;
-        Node* adresusuwanego = nullptr;
-        Node* temp = head;
-        Node* przedusuwanym = nullptr;
-        for (int i = 1; i < usun; i++) {
-            if (temp->next == nullptr) {
-                adresusuwanego = temp;
-                break;
-            }
-            przedusuwanym = temp;
-            temp = temp->next;
-            adresusuwanego = temp;
-        }
-        if (adresusuwanego == head && adresusuwanego->next == nullptr) {//usuwamy jedyny istniejacy element
-            head = nullptr;
-            lastAdded = nullptr;
-            delete adresusuwanego;
-        }
-        else if (adresusuwanego == head && adresusuwanego->next != nullptr) {//usuwamy pierwszy element ale po nim jest wiecej elementow
-            head = head->next;
-            delete adresusuwanego;
-        }
-        else if (head != adresusuwanego && adresusuwanego->next == nullptr) {//usuwamy ostatni element z listy ktory nie byl jedynym elementem
-            przedusuwanym->next = nullptr;
-            delete adresusuwanego;
-            lastAdded = przedusuwanym;
-        }
-        else if (head != adresusuwanego && adresusuwanego->next != nullptr) {//usuwamy element ze srodka listy
-            przedusuwanym->next = adresusuwanego->next;
-            delete adresusuwanego;
-        }
+        head = head->next;
+        head->prev = nullptr;
+        displayList();
     }
 }
 void modifyelement(){
@@ -177,7 +206,7 @@ int main() {
     /*zadanie1*/
     int wybor;
     while (7) {
-        cout << "Menu listy kierunkowej:\n1. Dodaj nowy element\n2. Usun element\n3. Pokaz liste\n4. Zmodyfikuj element\n5. Obliczanie sredniej kluczy\n6. Znajdz element\n9. Wyjdz z programu\nTwoj wybor: ", cin >> wybor;
+        cout << "Menu listy kierunkowej:\n1. Dodaj nowy element\n2. Usun element\n3. Pokaz liste\n4. Zmodyfikuj element\n5. Obliczanie sredniej kluczy\n6. Znajdz element\n7. Wstaw element przed wybranym\n9. Wyjdz z programu\nTwoj wybor: ", cin >> wybor;
         while (7) {
             if (wybor > 9 || wybor < 1) {
                 cout << "Numer jest spoza zakresu. Sprobuj ponownie: ", cin >> wybor;
@@ -187,6 +216,8 @@ int main() {
                 break;
             }
         }
+     int numer;
+     Node* tmp = head;
     switch (wybor) {
         case 1:
             danedonode();
@@ -197,6 +228,7 @@ int main() {
         case 3:
             cout << "The entire list:" << endl;
             displayList();
+            undisplayList();
             break;
         case 4:
             modifyelement();
@@ -209,6 +241,15 @@ int main() {
             cout << "jaki element o jakim kluczu chcesz znalezc? ", cin >> klucz;
             wyswietl(findNode(klucz),klucz);
             break;
+        case 7:
+            cout << "przed ktorym elementem chcesz wstawic nowy? ", cin >> numer;
+            for (int i = 0; i < numer; i++) {
+                if (tmp->next == nullptr) {
+                    break;
+                }
+                tmp = tmp->next;
+            }
+            insertBefore(tmp, numer);
         case 9:
             break;
         }
